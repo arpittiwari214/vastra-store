@@ -57,5 +57,40 @@ export async function updateSession(request: NextRequest) {
      return NextResponse.redirect(url)
   }
 
+  // Admin Route Protection
+  if (request.nextUrl.pathname.startsWith('/admin')) {
+    if (!user) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      url.searchParams.set('redirect_to', request.nextUrl.pathname)
+      return NextResponse.redirect(url)
+    }
+
+    // We must fetch the user role. Since middleware runs on edge, querying Supabase directly:
+    const { data: profile } = await supabase
+      .from('users')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    const role = profile?.role || 'customer'
+
+    if (role === 'customer') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/account' // Redirect customers trying to hit /admin back to their account dashboard
+      return NextResponse.redirect(url)
+    }
+
+    // Protect Super Admin routes
+    const superAdminRoutes = ['/admin/coupons', '/admin/settings', '/admin/users']
+    const isSuperAdminRoute = superAdminRoutes.some(route => request.nextUrl.pathname.startsWith(route))
+    
+    if (isSuperAdminRoute && role !== 'admin') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/admin' // Send staff back to admin root
+      return NextResponse.redirect(url)
+    }
+  }
+
   return supabaseResponse
 }
