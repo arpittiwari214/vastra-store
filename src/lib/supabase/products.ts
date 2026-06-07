@@ -1,5 +1,5 @@
 import { createClient } from './server';
-import { Product, ProductWithRelations } from '@/types/schema';
+import { ProductWithRelations, ProductListItem } from '@/types/schema';
 
 export interface ProductFilterParams {
   query?: string;
@@ -14,7 +14,7 @@ export interface ProductFilterParams {
 }
 
 export interface PaginatedProducts {
-  data: ProductWithRelations[];
+  data: ProductListItem[];
   count: number;
   totalPages: number;
   currentPage: number;
@@ -27,29 +27,26 @@ export async function getProducts(params: ProductFilterParams): Promise<Paginate
   const limit = params.limit || 12;
   const offset = (page - 1) * limit;
   
+  // Lightweight query for listing pages
   let queryBuilder = supabase
     .from('products')
-    .select('*, images:product_images(*), variants:product_variants(*), category:categories(*)', { count: 'exact' })
+    .select('id, name, slug, price, compare_at_price, avg_rating, is_new_arrival, is_best_seller, images:product_images(url, is_primary), categories!inner(slug)', { count: 'exact' })
     .eq('is_active', true);
 
-  // Search
+  // Search using Full Text Search instead of ilike
   if (params.query) {
-    queryBuilder = queryBuilder.ilike('name', `%${params.query}%`);
+    queryBuilder = queryBuilder.textSearch('name', params.query, { type: 'websearch' });
   }
 
   // Filters
   if (params.category) {
-    // Assuming the frontend passed the category slug, we need to join or filter by it.
-    // Supabase allows filtering on foreign tables: 'categories.slug'.
-    // Note: To use this cleanly, the inner join on categories must match.
-    queryBuilder = queryBuilder.eq('categories.slug', params.category).not('categories', 'is', null);
+    queryBuilder = queryBuilder.eq('categories.slug', params.category);
   }
   
   if (params.fabric && params.fabric.length > 0) {
     queryBuilder = queryBuilder.in('fabric', params.fabric);
   }
   
-  // Occasion is an array column, we can use the overlaps operator 'cd' or 'cs'
   if (params.occasion && params.occasion.length > 0) {
     queryBuilder = queryBuilder.overlaps('occasion', params.occasion);
   }
@@ -91,7 +88,7 @@ export async function getProducts(params: ProductFilterParams): Promise<Paginate
   }
 
   return {
-    data: data as unknown as ProductWithRelations[],
+    data: data as unknown as ProductListItem[],
     count: count || 0,
     totalPages: Math.ceil((count || 0) / limit),
     currentPage: page,
@@ -101,6 +98,7 @@ export async function getProducts(params: ProductFilterParams): Promise<Paginate
 export async function getProductBySlug(slug: string): Promise<ProductWithRelations | null> {
   const supabase = await createClient();
   
+  // Full detail query for PDP
   const { data, error } = await supabase
     .from('products')
     .select('*, images:product_images(*), variants:product_variants(*, inventory(*)), category:categories(*)')

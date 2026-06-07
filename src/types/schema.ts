@@ -6,6 +6,8 @@ export interface Category {
   description: string | null;
   image_url: string | null;
   is_active: boolean;
+  seo_title: string | null;
+  seo_description: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -79,4 +81,8 @@ export type ProductWithRelations = Product & {
   category: Category | null;
   images: ProductImage[];
   variants: ProductVariant[];
+};
+
+export type ProductListItem = Pick<Product, 'id' | 'name' | 'slug' | 'price' | 'compare_at_price' | 'avg_rating' | 'is_new_arrival' | 'is_best_seller'> & {
+  images: Pick<ProductImage, 'url' | 'is_primary'>[];
 };
