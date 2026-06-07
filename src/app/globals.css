@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  /* =========================================
+     1. BRAND COLORS
+     ========================================= */
+  
+  /* Primary: Garnet (Rich Burgundy/Maroon) */
+  --color-primary-50: #fdf5f7;
+  --color-primary-100: #f9e8ec;
+  --color-primary-200: #f2ced8;
+  --color-primary-300: #e6a8bb;
+  --color-primary-400: #d57997;
+  --color-primary-500: #c14b70;
+  --color-primary-600: #a73356;
+  --color-primary-700: #8e2543;
+  --color-primary-800: #762139;
+  --color-primary-900: #621f32;
+  --color-primary-950: #360e1a; /* Base Brand Color */
+
+  /* Secondary: Antique Gold */
+  --color-secondary-50: #fbf9f2;
+  --color-secondary-100: #f5efe0;
+  --color-secondary-200: #eadbae;
+  --color-secondary-300: #deb778;
+  --color-secondary-400: #d3a74a;
+  --color-secondary-500: #c69032; /* Base Gold Accent */
+  --color-secondary-600: #ae7127;
+  --color-secondary-700: #8e5522;
+  --color-secondary-800: #744521;
+  --color-secondary-900: #603920;
+  --color-secondary-950: #381e0f;
+
+  /* Accent: Emerald */
+  --color-accent-50: #f0fdfa;
+  --color-accent-500: #0f52ba;
+  --color-accent-900: #064e3b;
+
+  /* Neutral: Stone / Warm Grey */
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f5f5f4;
+  --color-neutral-200: #e7e5e4;
+  --color-neutral-300: #d6d3d1;
+  --color-neutral-400: #a8a29e;
+  --color-neutral-500: #78716c;
+  --color-neutral-600: #57534e;
+  --color-neutral-700: #44403c;
+  --color-neutral-800: #292524;
+  --color-neutral-900: #1c1917;
+  --color-neutral-950: #0c0a09;
+
+  /* Semantic Colors (Elegant Muted) */
+  --color-success-500: #2f5233;
+  --color-error-500: #9e2a2b;
+  --color-warning-500: #b8860b;
+
+  /* =========================================
+     2. TYPOGRAPHY
+     ========================================= */
+  
+  --font-serif: "Playfair Display", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  /* =========================================
+     3. SPACING & LAYOUT
+     ========================================= */
+
+  /* Minimal Border Radius for luxury feel */
+  --radius-sm: 0.125rem; /* 2px */
+  --radius-md: 0.25rem;  /* 4px */
+  --radius-lg: 0.5rem;   /* 8px */
+  --radius-xl: 0.75rem;  /* 12px */
+
+  /* Standardizing shadows to be soft and elegant */
+  --shadow-subtle: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  --shadow-elegant: 0 10px 40px -4px rgba(0, 0, 0, 0.08);
+}
+
+/* =========================================
+   BASE STYLES
+   ========================================= */
+@layer base {
+  body {
+    background-color: var(--color-neutral-50);
+    color: var(--color-neutral-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    font-weight: 400; /* Luxury fonts often look best light/regular */
+    color: var(--color-primary-950);
+  }
+}
+
+/* =========================================
+   UTILITIES
+   ========================================= */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .font-luxury-italic {
+    font-family: var(--font-serif);
+    font-style: italic;
+  }
+}
