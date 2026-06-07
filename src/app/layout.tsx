@@ -5,6 +5,7 @@ import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppCTA } from '@/components/layout/WhatsAppCTA';
+import { CartDrawer } from '@/components/cart/CartDrawer';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -38,6 +39,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <WhatsAppCTA />
+        <CartDrawer />
       </body>
     </html>
   );

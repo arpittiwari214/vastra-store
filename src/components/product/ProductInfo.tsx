@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { ProductWithRelations, ProductVariant } from '@/types/schema';
 import { Button } from '@/components/ui/Button';
-import { Heart, Share2, Ruler, ShieldCheck } from 'lucide-react';
+import { Heart, ShieldCheck, Ruler } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { useCartStore } from '@/store/cart';
 
 interface ProductInfoProps {
   product: ProductWithRelations;
@@ -15,6 +16,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
     product.variants?.[0] || null
   );
   const [quantity, setQuantity] = useState(1);
+  const { addItem, openDrawer } = useCartStore();
 
   const formatPrice = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -29,9 +31,26 @@ export function ProductInfo({ product }: ProductInfoProps) {
     ? Number(product.compare_at_price) + Number(selectedVariant?.price_adjustment || 0)
     : null;
 
-  // Inventory Check (safely handling deeply nested inventory)
   const availableStock = selectedVariant?.inventory?.quantity || 0;
   const isOutOfStock = availableStock === 0;
+
+  const handleAddToCart = () => {
+    if (isOutOfStock || !selectedVariant) return;
+
+    addItem({
+      productId: product.id,
+      variantId: selectedVariant.id,
+      name: product.name,
+      slug: product.slug,
+      color: selectedVariant.color || undefined,
+      sku: selectedVariant.sku,
+      price: currentPrice,
+      compareAtPrice: currentComparePrice || undefined,
+      quantity,
+      imageUrl: product.images.find(img => img.is_primary)?.url || product.images[0]?.url || '',
+      gstRate: product.gst_rate
+    });
+  };
 
   return (
     <div className="flex flex-col space-y-6">
@@ -115,6 +134,7 @@ export function ProductInfo({ product }: ProductInfoProps) {
             variant="primary" 
             className="flex-1 text-lg uppercase tracking-wide"
             disabled={isOutOfStock}
+            onClick={handleAddToCart}
           >
             {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
           </Button>
