@@ -1,9 +1,5 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { Menu, Search, User, Heart, ShoppingBag } from 'lucide-react';
-import { useCartStore } from '@/store/cart';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Menu, Search, User, Heart, ShoppingBag, LogOut, Settings, Package } from 'lucide-react';
