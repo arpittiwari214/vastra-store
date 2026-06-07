@@ -86,3 +86,65 @@ export type ProductWithRelations = Product & {
 export type ProductListItem = Pick<Product, 'id' | 'name' | 'slug' | 'price' | 'compare_at_price' | 'avg_rating' | 'is_new_arrival' | 'is_best_seller'> & {
   images: Pick<ProductImage, 'url' | 'is_primary'>[];
 };
+
+export interface Order {
+  id: string;
+  order_number: string;
+  user_id?: string;
+  guest_email?: string;
+  order_token: string;
+  address_id?: string;
+  shipping_address_snapshot: any;
+  coupon_id?: string;
+  status: 'pending_payment' | 'pending_confirmation' | 'payment_confirmed' | 'processing' | 'shipped' | 'out_for_delivery' | 'delivered' | 'return_requested' | 'returned' | 'cancelled';
+  payment_method?: 'razorpay' | 'cod';
+  subtotal: number;
+  discount_amount: number;
+  shipping_fee: number;
+  gst_rate: number;
+  gst_amount: number;
+  total_amount: number;
+  seller_gstin?: string;
+  invoice_number?: string;
+  invoice_url?: string;
+  shipping_option?: 'standard' | 'express';
+  tracking_number?: string;
+  courier_name?: string;
+  estimated_delivery_date?: string;
+  notes?: string;
+  idempotency_key?: string;
+  expires_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrderItem {
+  id: string;
+  order_id: string;
+  product_id: string;
+  variant_id?: string;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+  created_at: string;
+}
+
+export interface Payment {
+  id: string;
+  order_id: string;
+  razorpay_order_id?: string;
+  razorpay_payment_id?: string;
+  razorpay_signature?: string;
+  amount: number;
+  status: 'pending' | 'captured' | 'failed' | 'refunded';
+  created_at: string;
+  updated_at: string;
+}
+
+export interface OrderAuditLog {
+  id: string;
+  order_id: string;
+  action: 'order_created' | 'payment_initiated' | 'payment_verified' | 'payment_failed';
+  details?: any;
+  created_at: string;
+}

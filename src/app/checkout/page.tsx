@@ -10,7 +10,19 @@ import { trackCheckoutStarted } from '@/lib/analytics';
 import { ShieldCheck, ChevronDown, ChevronUp, AlertCircle, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+
+// Utility to load script
+const loadScript = (src: string) => {
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+};
 
 export default function CheckoutPage() {
   const { items, getTotals } = useCartStore();
@@ -20,6 +32,7 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pincodeMessage, setPincodeMessage] = useState<string | null>(null);
   const [isCheckingPincode, setIsCheckingPincode] = useState(false);
+  const router = useRouter();
 
   // Totals from Zustand initially, but server will recalculate anyway
   const { grandTotal } = getTotals();
@@ -75,26 +88,98 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
     setGlobalError(null);
 
-    // Mock idempotency key
     const idempotencyKey = crypto.randomUUID();
+    const payload = {
+      idempotencyKey,
+      formData: data,
+      items: items.map(i => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity })),
+    };
 
     try {
-      // In Phase 3C, we will call /api/checkout/razorpay-order or /create-order
-      // For now, we simulate a delay and log the contract payload
-      console.log('Sending API Contract Payload:', {
-        idempotencyKey,
-        formData: data,
-        items: items.map(i => ({ productId: i.productId, variantId: i.variantId, quantity: i.quantity })),
-      });
+      if (data.paymentMethod === 'cod') {
+        const res = await fetch('/api/checkout/create-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        
+        if (!result.success) {
+          setGlobalError(result.message || 'Failed to place order.');
+          setIsSubmitting(false);
+          return;
+        }
 
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Simulate successful Phase 3B handoff to Phase 3C (Payments)
-      alert("Validation & Architecture ready. Proceeding to Phase 3C Payment Integration.");
-      
+        router.push(`/checkout/success?token=${result.orderToken}`);
+        
+      } else {
+        // Razorpay Flow
+        const res = await fetch('/api/checkout/razorpay-order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (!result.success) {
+          setGlobalError(result.message || 'Failed to initialize payment.');
+          setIsSubmitting(false);
+          return;
+        }
+
+        const isLoaded = await loadScript('https://checkout.razorpay.com/v1/checkout.js');
+        if (!isLoaded) {
+          setGlobalError('Failed to load Razorpay SDK. Please check your connection.');
+          setIsSubmitting(false);
+          return;
+        }
+
+        const options = {
+          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_test_dummy',
+          amount: result.amount * 100,
+          currency: result.currency,
+          name: 'Vastra',
+          description: 'Luxury Ethnic Wear',
+          order_id: result.razorpayOrderId,
+          handler: async function (response: any) {
+            const verifyRes = await fetch('/api/checkout/razorpay-verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              })
+            });
+            const verifyResult = await verifyRes.json();
+            if (verifyResult.success) {
+              router.push(`/checkout/success?token=${verifyResult.orderToken}`);
+            } else {
+              router.push('/checkout/failure?reason=SignatureVerificationFailed');
+            }
+          },
+          prefill: {
+            name: data.fullName,
+            email: data.email,
+            contact: data.phone
+          },
+          theme: {
+            color: '#c4a661' // Secondary-500
+          }
+        };
+
+        // @ts-ignore
+        const rzp = new window.Razorpay(options);
+        rzp.on('payment.failed', function (response: any) {
+          console.error(response.error);
+          router.push(`/checkout/failure?reason=${response.error.reason}`);
+        });
+        rzp.open();
+        setIsSubmitting(false); // Enable form again if they close the modal
+      }
+
     } catch (error) {
       setGlobalError('An unexpected error occurred. Please try again.');
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -215,6 +300,26 @@ export default function CheckoutPage() {
                     placeholder="Delivery Instructions (Optional, e.g. 'Leave with security guard')" 
                     className="w-full border border-Primary-300 rounded px-4 py-3 focus:outline-none focus:ring-1 focus:ring-Secondary-500 focus:border-Secondary-500 transition-colors min-h-[80px]" 
                   />
+                </div>
+
+                <div className="pt-6 border-t border-Primary-200">
+                  <h3 className="font-playfair font-semibold text-lg text-Primary-950 mb-4">Payment Method</h3>
+                  <div className="space-y-3">
+                    <label className="flex items-center gap-3 p-4 border border-Primary-200 rounded cursor-pointer hover:bg-Primary-50 transition-colors">
+                      <input type="radio" value="razorpay" {...register('paymentMethod')} className="accent-Secondary-600 w-4 h-4" />
+                      <div>
+                        <span className="block font-medium text-Primary-950">Pay Online (Razorpay)</span>
+                        <span className="text-xs text-Primary-500">Credit Card, UPI, NetBanking</span>
+                      </div>
+                    </label>
+                    <label className="flex items-center gap-3 p-4 border border-Primary-200 rounded cursor-pointer hover:bg-Primary-50 transition-colors">
+                      <input type="radio" value="cod" {...register('paymentMethod')} className="accent-Secondary-600 w-4 h-4" />
+                      <div>
+                        <span className="block font-medium text-Primary-950">Cash on Delivery</span>
+                        <span className="text-xs text-Primary-500">Pay when your order arrives</span>
+                      </div>
+                    </label>
+                  </div>
                 </div>
               </div>
             </section>
