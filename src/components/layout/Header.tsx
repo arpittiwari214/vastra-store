@@ -4,15 +4,41 @@ import React from 'react';
 import Link from 'next/link';
 import { Menu, Search, User, Heart, ShoppingBag } from 'lucide-react';
 import { useCartStore } from '@/store/cart';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Menu, Search, User, Heart, ShoppingBag, LogOut, Settings, Package } from 'lucide-react';
+import { useCartStore } from '@/store/cart';
+import { createClient } from '@/lib/supabase/client';
+import { User as SupabaseUser } from '@supabase/supabase-js';
 
 export function Header() {
   const { openDrawer, getItemCount } = useCartStore();
   const [mounted, setMounted] = useState(false);
+  const [user, setUser] = useState<SupabaseUser | null>(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    const supabase = createClient();
+    
+    // Get initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+    });
+
+    // Listen for changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
+
+  const handleLogout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setIsDropdownOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/80 backdrop-blur-md border-b border-Primary-200">
@@ -56,12 +82,49 @@ export function Header() {
             <button className="hidden lg:block text-Primary-950 p-2 hover:text-Secondary-600 transition-colors">
               <Search className="w-5 h-5" />
             </button>
-            <button className="hidden lg:block text-Primary-950 p-2 hover:text-Secondary-600 transition-colors">
-              <User className="w-5 h-5" />
-            </button>
-            <button className="text-Primary-950 p-2 hover:text-Secondary-600 transition-colors">
+            
+            {/* User Dropdown */}
+            <div className="relative hidden lg:block">
+              <button 
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                className="text-Primary-950 p-2 hover:text-Secondary-600 transition-colors flex items-center"
+              >
+                <User className="w-5 h-5" />
+              </button>
+              
+              {isDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 border border-Primary-200 z-50">
+                  {user ? (
+                    <>
+                      <div className="px-4 py-2 border-b border-Primary-100 text-sm">
+                        <p className="font-medium text-Primary-950 truncate">{user.user_metadata?.full_name || user.email}</p>
+                      </div>
+                      <Link href="/account" onClick={() => setIsDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-Primary-700 hover:bg-Primary-50">
+                        <User className="w-4 h-4" /> Dashboard
+                      </Link>
+                      <Link href="/account/orders" onClick={() => setIsDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-Primary-700 hover:bg-Primary-50">
+                        <Package className="w-4 h-4" /> Orders
+                      </Link>
+                      <Link href="/account/settings" onClick={() => setIsDropdownOpen(false)} className="flex items-center gap-2 px-4 py-2 text-sm text-Primary-700 hover:bg-Primary-50">
+                        <Settings className="w-4 h-4" /> Settings
+                      </Link>
+                      <button onClick={handleLogout} className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 border-t border-Primary-100">
+                        <LogOut className="w-4 h-4" /> Logout
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link href="/login" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 text-sm text-Primary-700 hover:bg-Primary-50">Sign In</Link>
+                      <Link href="/signup" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 text-sm text-Primary-700 hover:bg-Primary-50">Create Account</Link>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <Link href={user ? "/account/wishlist" : "/login"} className="text-Primary-950 p-2 hover:text-Secondary-600 transition-colors">
               <Heart className="w-5 h-5" />
-            </button>
+            </Link>
             <button 
               className="text-Primary-950 p-2 hover:text-Secondary-600 transition-colors relative"
               onClick={openDrawer}

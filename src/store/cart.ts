@@ -33,6 +33,7 @@ interface CartState {
   removeItem: (cartItemId: string) => void;
   updateQuantity: (cartItemId: string, quantity: number) => void;
   clearCart: () => void;
+  syncCart: (userId: string) => Promise<void>;
   
   // UI Actions
   openDrawer: () => void;
@@ -55,41 +56,84 @@ export const useCartStore = create<CartState>()(
 
       addItem: (newItem) => {
         set((state) => {
-          // Check if same product+variant exists
           const existingItemIndex = state.items.findIndex(
             (i) => i.productId === newItem.productId && i.variantId === newItem.variantId
           );
 
+          let updatedItems;
           if (existingItemIndex > -1) {
-            // Update quantity
-            const updatedItems = [...state.items];
+            updatedItems = [...state.items];
             updatedItems[existingItemIndex].quantity += newItem.quantity;
-            return { items: updatedItems, isDrawerOpen: true };
+          } else {
+            updatedItems = [...state.items, { ...newItem, cartItemId: crypto.randomUUID() }];
           }
 
-          // Add new item
-          return {
-            items: [...state.items, { ...newItem, cartItemId: crypto.randomUUID() }],
-            isDrawerOpen: true,
-          };
+          // Background sync
+          fetch('/api/cart/sync', {
+            method: 'POST',
+            body: JSON.stringify({ items: updatedItems }),
+            headers: { 'Content-Type': 'application/json' }
+          }).catch(console.error);
+
+          return { items: updatedItems, isDrawerOpen: true };
         });
       },
 
       removeItem: (cartItemId) => {
-        set((state) => ({
-          items: state.items.filter((i) => i.cartItemId !== cartItemId),
-        }));
+        set((state) => {
+          const updatedItems = state.items.filter((i) => i.cartItemId !== cartItemId);
+          
+          fetch('/api/cart/sync', {
+            method: 'POST',
+            body: JSON.stringify({ items: updatedItems }),
+            headers: { 'Content-Type': 'application/json' }
+          }).catch(console.error);
+
+          return { items: updatedItems };
+        });
       },
 
       updateQuantity: (cartItemId, quantity) => {
-        set((state) => ({
-          items: state.items.map((i) => 
+        set((state) => {
+          const updatedItems = state.items.map((i) => 
             i.cartItemId === cartItemId ? { ...i, quantity: Math.max(1, quantity) } : i
-          ),
-        }));
+          );
+
+          fetch('/api/cart/sync', {
+            method: 'POST',
+            body: JSON.stringify({ items: updatedItems }),
+            headers: { 'Content-Type': 'application/json' }
+          }).catch(console.error);
+
+          return { items: updatedItems };
+        });
       },
 
-      clearCart: () => set({ items: [] }),
+      clearCart: () => {
+        set({ items: [] });
+        fetch('/api/cart/sync', {
+          method: 'POST',
+          body: JSON.stringify({ items: [] }),
+          headers: { 'Content-Type': 'application/json' }
+        }).catch(console.error);
+      },
+
+      syncCart: async (userId: string) => {
+        const currentItems = get().items;
+        try {
+          const res = await fetch('/api/cart/sync', {
+            method: 'POST',
+            body: JSON.stringify({ items: currentItems, loginSync: true }),
+            headers: { 'Content-Type': 'application/json' }
+          });
+          const data = await res.json();
+          if (data.success && data.items) {
+            set({ items: data.items });
+          }
+        } catch (error) {
+          console.error("Cart sync failed", error);
+        }
+      },
 
       openDrawer: () => set({ isDrawerOpen: true }),
       closeDrawer: () => set({ isDrawerOpen: false }),
