@@ -7,7 +7,7 @@ const BEST_SELLERS = [
     id: '1',
     name: 'Midnight Bloom Banarasi',
     price: 14999,
-    imageUrl: 'https://images.unsplash.com/photo-1615886616428-fb4577884814?auto=format&fit=crop&q=80',
+    imageUrl: '/images/chiffon.png',
     badge: 'Bestseller'
   },
   {
@@ -15,19 +15,19 @@ const BEST_SELLERS = [
     name: 'Crimson Kanjeevaram Silk',
     price: 22500,
     compareAtPrice: 25000,
-    imageUrl: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&q=80',
+    imageUrl: '/images/cotton.png',
   },
   {
     id: '3',
     name: 'Ivory Gold Tissue Saree',
     price: 18999,
-    imageUrl: 'https://images.unsplash.com/photo-1601058269784-9125f46bb138?auto=format&fit=crop&q=80',
+    imageUrl: '/images/model.png',
   },
   {
     id: '4',
     name: 'Emerald Georgette Drape',
     price: 9500,
-    imageUrl: 'https://images.unsplash.com/photo-1615886615783-a006c62483d9?auto=format&fit=crop&q=80',
+    imageUrl: '/images/fabric.png',
   }
 ];
 

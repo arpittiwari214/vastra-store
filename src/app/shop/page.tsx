@@ -62,7 +62,7 @@ export default async function ShopPage({
                   title={product.name}
                   price={product.price}
                   compareAtPrice={product.compare_at_price || undefined}
-                  imageUrl={product.images.find(img => img.is_primary)?.url || product.images[0]?.url || 'https://images.unsplash.com/photo-1610189014603-4f51e06be336?w=800&q=80'}
+                  imageUrl={product.images.find(img => img.is_primary)?.url || product.images[0]?.url || '/images/banarasi.png'}
                   isNewArrival={product.is_new_arrival}
                   slug={`/product/${product.slug}`}
                 />

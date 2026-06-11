@@ -6,6 +6,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppCTA } from '@/components/layout/WhatsAppCTA';
 import { CartDrawer } from '@/components/cart/CartDrawer';
+import { BottomNav } from '@/components/layout/BottomNav';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -34,12 +35,13 @@ export default function RootLayout({
       <body className="antialiased min-h-screen flex flex-col bg-neutral-50 text-neutral-900">
         <AnnouncementBar />
         <Header />
-        <main className="flex-grow">
+        <main className="flex-grow pb-14 md:pb-0">
           {children}
         </main>
         <Footer />
         <WhatsAppCTA />
         <CartDrawer />
+        <BottomNav />
       </body>
     </html>
   );

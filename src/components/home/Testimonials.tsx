@@ -9,7 +9,7 @@ const REVIEWS = [
     rating: 5,
     text: "The Kanjeevaram silk is absolutely breathtaking. Wore it for my sister's wedding and received endless compliments. The quality of the zari is exceptional.",
     productName: "Crimson Kanjeevaram Silk",
-    image: "https://images.unsplash.com/photo-1583391733958-d25e61c19400?auto=format&fit=crop&w=150&q=80"
+    image: "/images/kanjeevaram.png"
   },
   {
     id: 2,
@@ -18,7 +18,7 @@ const REVIEWS = [
     rating: 5,
     text: "I was skeptical about buying an expensive Banarasi online, but Vastra exceeded my expectations. The packaging was premium, and the saree is a true heirloom.",
     productName: "Midnight Bloom Banarasi",
-    image: "https://images.unsplash.com/photo-1610030469983-98e550d615ef?auto=format&fit=crop&w=150&q=80"
+    image: "/images/chiffon.png"
   },
   {
     id: 3,
@@ -27,7 +27,7 @@ const REVIEWS = [
     rating: 4,
     text: "Beautiful chiffon saree, perfectly lightweight for summer wear. Shipping to the US was surprisingly fast (arrived in 5 days). Will be purchasing again.",
     productName: "Emerald Georgette Drape",
-    image: "https://images.unsplash.com/photo-1615886615783-a006c62483d9?auto=format&fit=crop&w=150&q=80"
+    image: "/images/cotton.png"
   }
 ];
 

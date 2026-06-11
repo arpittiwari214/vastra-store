@@ -1,11 +1,11 @@
 import React from 'react';
 
 const IG_IMAGES = [
-  'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=400&q=80',
-  'https://images.unsplash.com/photo-1610030469983-98e550d615ef?auto=format&fit=crop&w=400&q=80',
-  'https://images.unsplash.com/photo-1615886615783-a006c62483d9?auto=format&fit=crop&w=400&q=80',
-  'https://images.unsplash.com/photo-1601058269784-9125f46bb138?auto=format&fit=crop&w=400&q=80',
-  'https://images.unsplash.com/photo-1583391733958-d25e61c19400?auto=format&fit=crop&w=400&q=80',
+  '/images/model.png',
+  '/images/fabric.png',
+  '/images/banarasi.png',
+  '/images/kanjeevaram.png',
+  '/images/chiffon.png',
 ];
 
 export function InstagramGallery() {

@@ -2,12 +2,12 @@ import React from 'react';
 import Link from 'next/link';
 
 const FABRICS = [
-  { name: 'Banarasi', image: 'https://images.unsplash.com/photo-1610030469983-98e550d615ef?auto=format&fit=crop&w=300&q=80' },
-  { name: 'Kanjeevaram', image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=300&q=80' },
-  { name: 'Chiffon', image: 'https://images.unsplash.com/photo-1615886615783-a006c62483d9?auto=format&fit=crop&w=300&q=80' },
-  { name: 'Cotton', image: 'https://images.unsplash.com/photo-1601058269784-9125f46bb138?auto=format&fit=crop&w=300&q=80' },
-  { name: 'Organza', image: 'https://images.unsplash.com/photo-1583391733958-d25e61c19400?auto=format&fit=crop&w=300&q=80' },
-  { name: 'Tissue', image: 'https://images.unsplash.com/photo-1610030469550-136440db7f34?auto=format&fit=crop&w=300&q=80' },
+  { name: 'Banarasi', image: '/images/kanjeevaram.png' },
+  { name: 'Kanjeevaram', image: '/images/chiffon.png' },
+  { name: 'Chiffon', image: '/images/cotton.png' },
+  { name: 'Cotton', image: '/images/model.png' },
+  { name: 'Organza', image: '/images/fabric.png' },
+  { name: 'Tissue', image: '/images/banarasi.png' },
 ];
 
 export function CategoryShowcase() {

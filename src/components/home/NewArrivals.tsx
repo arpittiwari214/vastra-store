@@ -7,28 +7,28 @@ const NEW_ARRIVALS = [
     id: '5',
     name: 'Sapphire Tissue Banarasi',
     price: 16500,
-    imageUrl: 'https://images.unsplash.com/photo-1596450514735-111a2fea17f8?auto=format&fit=crop&q=80',
+    imageUrl: '/images/cotton.png',
     badge: 'New'
   },
   {
     id: '6',
     name: 'Rose Gold Organza',
     price: 12000,
-    imageUrl: 'https://images.unsplash.com/photo-1610030469550-136440db7f34?auto=format&fit=crop&q=80',
+    imageUrl: '/images/model.png',
     badge: 'New'
   },
   {
     id: '7',
     name: 'Mustard Chanderi Silk',
     price: 8900,
-    imageUrl: 'https://images.unsplash.com/photo-1601058269784-9125f46bb138?auto=format&fit=crop&q=80',
+    imageUrl: '/images/fabric.png',
     badge: 'New'
   },
   {
     id: '8',
     name: 'Classic Black Linen',
     price: 6500,
-    imageUrl: 'https://images.unsplash.com/photo-1615886616428-fb4577884814?auto=format&fit=crop&q=80',
+    imageUrl: '/images/banarasi.png',
     badge: 'New'
   }
 ];

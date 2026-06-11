@@ -11,7 +11,7 @@ export function BrandStory() {
           <div className="w-full lg:w-1/2">
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-neutral-100">
               <img 
-                src="https://images.unsplash.com/photo-1605902302324-f7c87c089a80?auto=format&fit=crop&q=80" 
+                src="/images/banarasi.png" 
                 alt="Indian Artisan Weaving" 
                 className="absolute inset-0 h-full w-full object-cover"
               />

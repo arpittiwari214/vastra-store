@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
-import { Heart } from 'lucide-react';
+import { revalidatePath } from 'next/cache';
+import { Heart, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -20,6 +21,23 @@ export default async function WishlistPage() {
       )
     `)
     .eq('user_id', user.id);
+
+  async function removeFromWishlist(formData: FormData) {
+    'use server';
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) redirect('/login');
+
+    const wishlistId = formData.get('wishlistId') as string;
+
+    await supabase
+      .from('wishlists')
+      .delete()
+      .eq('id', wishlistId)
+      .eq('user_id', user.id);
+
+    revalidatePath('/account/wishlist');
+  }
 
   return (
     <div className="space-y-6">
@@ -51,10 +69,16 @@ export default async function WishlistPage() {
                   <h3 className="font-playfair font-medium text-Primary-950 truncate mb-1">{product.name}</h3>
                   <p className="text-Secondary-700 font-semibold mb-4">₹{product.price}</p>
                   
-                  {/* Remove logic would typically be a client component button. Mocked here. */}
-                  <button className="w-full py-2 border border-Primary-300 rounded text-sm font-medium text-Primary-700 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors">
-                    Remove from Wishlist
-                  </button>
+                  <form action={removeFromWishlist}>
+                    <input type="hidden" name="wishlistId" value={item.id} />
+                    <button
+                      type="submit"
+                      className="w-full py-2 border border-Primary-300 rounded text-sm font-medium text-Primary-700 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Remove from Wishlist
+                    </button>
+                  </form>
                 </div>
               </div>
             );
